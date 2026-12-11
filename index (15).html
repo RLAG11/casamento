@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Não aparecer no Google nem noutros motores de pesquisa -->
+    <meta name="robots" content="noindex, nofollow">
+    <title>Verónica & Rodrigo | Casamento</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --wine: #7d2d31;
+            --gold: #c19a6b;          /* linhas e contornos */
+            --gold-text: #9a7340;     /* dourado mais escuro para texto (melhor contraste) */
+            --gold-text-small: #85653a;
+            --glass: rgba(255, 255, 255, 0.88);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-image: url('convento.webp');
+            background-size: cover;
+            background-position: center;
+            background-color: #fdfaf6;
+            padding: 20px;
+        }
+        /* Fundo fixo só em computador (no iPhone não funciona bem) */
+        @media (hover: hover) and (min-width: 900px) {
+            body { background-attachment: fixed; }
+        }
+
+        .rsvp-card {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            max-width: 550px;
+            width: 100%;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            animation: fadeIn 1s ease-out;
+        }
+        @media (max-width: 420px) { .rsvp-card { padding: 28px 20px; } }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        h1 { font-family: 'Cormorant Garamond', serif; font-size: 2.5rem; color: var(--gold-text); text-transform: uppercase; letter-spacing: 4px; margin-bottom: 5px; }
+        @media (max-width: 420px) { h1 { font-size: 2rem; letter-spacing: 3px; } }
+        .wedding-date { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; color: var(--wine); letter-spacing: 4px; margin-bottom: 20px; }
+        .divider { width: 50px; height: 1px; background: var(--gold); margin: 20px auto; }
+        .lead { font-family: 'Cormorant Garamond', serif; font-style: italic; margin-bottom: 25px; color: var(--wine); font-size: 1.15rem; }
+
+        form { text-align: left; }
+        .input-group { margin-bottom: 18px; }
+        label, .label { display: block; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; color: #555; }
+
+        /* 16px evita o zoom automático do iPhone ao tocar no campo */
+        input[type="text"], input[type="number"], select, textarea {
+            width: 100%; padding: 12px; border: 1px solid rgba(0,0,0,0.15); border-radius: 8px;
+            background: rgba(255,255,255,0.6); font-family: 'Montserrat', sans-serif; font-size: 16px;
+        }
+
+        button.btn-submit {
+            width: 100%; padding: 16px; background: var(--wine); color: white; border: none;
+            border-radius: 8px; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 2px;
+            font-weight: 600; cursor: pointer; transition: 0.3s;
+        }
+        button.btn-submit:disabled { opacity: 0.6; cursor: wait; }
+
+        .btn-light { margin-top: 20px; background: none; border: 1px solid #ccc; color: #666; padding: 10px 16px; cursor: pointer; border-radius: 5px; font-size: 0.85rem; }
+        .btn-wine { border-color: var(--wine); color: var(--wine); }
+
+        /* Membros do grupo: Vai / Não vai */
+        .member { background: rgba(255,255,255,0.55); border: 1px solid rgba(0,0,0,0.08); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+        .member-name { font-weight: 600; margin-bottom: 8px; color: #333; }
+        .member-name small { font-weight: 400; color: #777; }
+        .choice { display: flex; gap: 8px; }
+        .choice label { flex: 1; margin: 0; text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 0.95rem; }
+        .choice input { position: absolute; opacity: 0; }
+        .choice span { display: block; text-align: center; padding: 10px; border: 1px solid rgba(0,0,0,0.15); border-radius: 8px; cursor: pointer; background: rgba(255,255,255,0.6); }
+        .choice input:checked + span.yes { background: var(--wine); color: white; border-color: var(--wine); }
+        .choice input:checked + span.no { background: #666; color: white; border-color: #666; }
+        .choice input:focus-visible + span { outline: 2px solid var(--gold-text); outline-offset: 2px; }
+        .age { margin-top: 10px; display: none; }
+        .age input { max-width: 110px; }
+
+        .msg { padding: 12px; border-radius: 8px; margin-bottom: 18px; font-size: 0.9rem; text-align: left; display: none; }
+        .msg.error { background: #f8d7da; color: #721c24; }
+        .msg.ok { background: #e8f3ea; color: #155724; }
+        .privacy { font-size: 0.75rem; color: #666; margin: 14px 0 18px; line-height: 1.4; }
+        .current { background: rgba(125, 45, 49, 0.05); border-radius: 8px; padding: 12px; margin-bottom: 18px; font-size: 0.9rem; text-align: left; line-height: 1.5; }
+
+        /* Secções (só uma visível de cada vez) */
+        .section { display: none; animation: fadeIn 0.8s; }
+        .section.active { display: block; }
+
+        .info-box {
+            background: rgba(125, 45, 49, 0.05);
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid var(--wine);
+            text-align: left;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        .info-box p { margin-bottom: 10px; }
+        .info-box a { color: var(--wine); }
+
+        /* Área de presentes */
+        .gift-section { margin-top: 15px; border-top: 1px solid rgba(193, 154, 107, 0.3); padding-top: 15px; }
+        .gift-button {
+            background: none; border: 1px solid var(--gold); color: var(--gold-text-small);
+            padding: 10px 20px; border-radius: 5px; cursor: pointer;
+            font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; width: 100%; transition: 0.3s;
+        }
+        .gift-button:hover { background: rgba(193, 154, 107, 0.1); }
+        #gift-content { display: none; padding: 20px 0; text-align: left; font-size: 0.9rem; color: #444; animation: fadeIn 0.5s; }
+        .gift-data {
+            background: white; padding: 15px; border-radius: 8px; margin: 15px 0;
+            font-family: monospace; font-size: 0.85rem; border: 1px dashed var(--gold);
+            white-space: pre-line; /* respeita as mudanças de linha vindas da folha */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="rsvp-card" id="main-card">
+        <h1>Verónica & Rodrigo</h1>
+        <p class="wedding-date">05 . 06 . 2027</p>
+
+        <!-- A CARREGAR -->
+        <div id="loading-section" class="section active">
+            <p class="lead">A carregar…</p>
+        </div>
+
+        <!-- SEM CÓDIGO: pedir o código do convite -->
+        <div id="code-section" class="section">
+            <p class="lead">Usem o link ou o QR code que receberam com o convite.</p>
+            <form id="code-form">
+                <div class="msg error" id="code-error"></div>
+                <div class="input-group">
+                    <label for="codeInput">Ou escrevam o código do convite</label>
+                    <input type="text" id="codeInput" autocomplete="off" autocapitalize="characters" maxlength="12" placeholder="Ex: K7Q2MXRA">
+                </div>
+                <button type="submit" class="btn-submit">Entrar</button>
+            </form>
+        </div>
+
+        <!-- FORMULÁRIO RSVP -->
+        <div id="rsvp-section" class="section">
+            <p class="lead" id="greeting"></p>
+            <p class="lead" style="margin-top:-15px;">Confirmem a vossa presença até 31 de março de 2027</p>
+            <div class="current" id="current-answer" style="display:none;"></div>
+            <form id="rsvp-form" novalidate>
+                <div class="msg error" id="form-error"></div>
+                <div class="input-group">
+                    <span class="label">Quem vai estar presente?</span>
+                    <div id="members"></div>
+                </div>
+                <div class="input-group" id="diet-group">
+                    <label for="dietary">Intolerâncias ou Alergias Alimentares</label>
+                    <textarea id="dietary" rows="2" maxlength="500" placeholder="Ex: Alergia a marisco, vegetariano..."></textarea>
+                </div>
+                <div class="input-group">
+                    <label for="notes">Notas ou mensagem para os noivos (opcional)</label>
+                    <textarea id="notes" rows="3" maxlength="1000"></textarea>
+                </div>
+                <p class="privacy">Os dados que indicarem (incluindo alergias) servem apenas para organizar o casamento, são vistos só pelos noivos e serão apagados até 3 meses depois do casamento.</p>
+                <button type="submit" class="btn-submit" id="submit-btn">Enviar Resposta</button>
+            </form>
+        </div>
+
+        <!-- PRAZO TERMINADO -->
+        <div id="closed-section" class="section">
+            <h2 style="font-family: 'Cormorant Garamond'; color: var(--wine); font-size: 1.8rem;">O prazo de resposta terminou</h2>
+            <div class="divider"></div>
+            <div class="current" id="closed-answer" style="white-space:pre-line;"></div>
+            <p>Para alterar a vossa resposta, contactem diretamente os noivos.</p>
+            <button class="btn-light" id="closed-info-btn" style="display:none;">Ver informações</button>
+        </div>
+
+        <!-- PÁGINA DE INFORMAÇÕES (alguém do grupo vai) -->
+        <div id="info-page" class="section">
+            <h2 style="font-family: 'Cormorant Garamond'; color: var(--wine); font-size: 1.8rem;">Informações Úteis</h2>
+            <div class="divider"></div>
+            <div class="msg ok" id="saved-msg"></div>
+
+            <div class="info-box">
+                <p><strong>⛪ Cerimónia:</strong> 14:00 no Convento de Santa Clara, Funchal.
+                    <br><a href="https://www.google.com/maps/search/?api=1&query=Convento+de+Santa+Clara+Funchal" target="_blank" rel="noopener">Ver no mapa</a></p>
+                <p><strong>🍸 Cocktail:</strong> 17:00 na Casa Velha do Palheiro.
+                    <br><a href="https://www.google.com/maps/search/?api=1&query=Casa+Velha+do+Palheiro+Funchal" target="_blank" rel="noopener">Ver no mapa</a></p>
+                <p><strong>🍴 Jantar:</strong> 18:00 no Restaurante Vista Balancal.
+                    <br><a href="https://www.google.com/maps/search/?api=1&query=Restaurante+Vista+Balancal+Madeira" target="_blank" rel="noopener">Ver no mapa</a></p>
+                <p><strong>👗 Dress Code:</strong> Formal.</p>
+                <p><strong>🚗 Deslocações:</strong> não haverá transporte organizado entre os locais.</p>
+                <!-- Pode acrescentar aqui estacionamento, alojamento ou contactos, no mesmo formato <p>…</p> -->
+            </div>
+
+            <div class="gift-section" id="gift-section" style="display:none;">
+                <button class="gift-button" id="gift-btn" type="button">Informação sobre presentes</button>
+                <div id="gift-content">
+                    <p>A vossa presença é o maior presente que poderíamos receber. Caso pretendam contribuir para o início desta nova etapa das nossas vidas, poderão utilizar:</p>
+                    <!-- Os dados (MB Way / IBAN) vêm da folha Config e só são enviados a quem confirmou -->
+                    <div class="gift-data" id="gift-data"></div>
+                    <p style="font-style: italic; font-size: 0.85rem;">Queremos viver este dia de forma tranquila e aproveitar cada momento junto de quem mais gostamos. Por isso, disponibilizamos antecipadamente esta informação, evitando preocupações com envelopes ou numerário durante a celebração.</p>
+                </div>
+            </div>
+
+            <button class="btn-light" id="edit-btn-info" type="button">Ver / alterar a nossa resposta</button>
+        </div>
+
+        <!-- MENSAGEM (ninguém do grupo vai) -->
+        <div id="declined-msg" class="section">
+            <h2 style="font-family: 'Cormorant Garamond'; color: var(--wine); font-size: 1.8rem;">Sentiremos a vossa falta</h2>
+            <div class="divider"></div>
+            <p>Esperamos celebrar convosco noutra oportunidade!</p>
+            <button class="btn-light btn-wine" id="edit-btn-declined" type="button">Alterar a resposta</button>
+        </div>
+    </div>
+
+    <script>
+        // Ligação ao Supabase (Project Settings → API / API Keys).
+        // A chave "publishable" / "anon" é pública por natureza: só permite chamar
+        // as funções obter_grupo e guardar_resposta. NUNCA colar aqui a chave "secret" / "service_role".
+        const SUPABASE_URL = 'https://ntvkygsfpfevsnwrpnob.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_xII-IoCtYx9XXC0dCOJD9w_BR-1YJiM';
+
+        // Estado da página
+        let codigo = '';
+        let grupo = null;   // resposta do servidor: { membros, resposta, prazoPassou, presentes }
+
+        const $ = (id) => document.getElementById(id);
+
+        // Mostra só uma secção de cada vez
+        function mostrar(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            $(id).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        function mensagem(id, texto) {
+            const el = $(id);
+            el.textContent = texto || '';
+            el.style.display = texto ? 'block' : 'none';
+        }
+
+        // Guarda o código no telemóvel para a próxima visita (se o browser deixar)
+        function lembrarCodigo(c) { try { localStorage.setItem('rsvp_codigo', c); } catch (e) {} }
+        function codigoGuardado() { try { return localStorage.getItem('rsvp_codigo') || ''; } catch (e) { return ''; } }
+        function esquecerCodigo() { try { localStorage.removeItem('rsvp_codigo'); } catch (e) {} }
+
+        function normalizar(c) { return String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+
+        // Chama uma função da base de dados (com limite de 20 s)
+        function rpc(funcao, dados) {
+            return pedir(SUPABASE_URL + '/rest/v1/rpc/' + funcao, {
+                method: 'POST',
+                headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
+                body: JSON.stringify(dados)
+            });
+        }
+
+        // Pedido ao servidor com limite de 20 s
+        async function pedir(url, opcoes) {
+            const ctrl = new AbortController();
+            const t = setTimeout(() => ctrl.abort(), 20000);
+            try {
+                const r = await fetch(url, Object.assign({ signal: ctrl.signal }, opcoes || {}));
+                return await r.json();
+            } finally { clearTimeout(t); }
+        }
+
+        // ---------- Arranque ----------
+        async function iniciar() {
+            const doLink = normalizar(new URLSearchParams(location.search).get('c'));
+            const c = doLink || codigoGuardado();
+            if (!c) { mostrar('code-section'); return; }
+            await carregarGrupo(c, !doLink);
+        }
+
+        async function carregarGrupo(c, veioDaMemoria) {
+            mostrar('loading-section');
+            try {
+                const dados = await rpc('obter_grupo', { p_codigo: c });
+                if (!dados || !dados.ok) {
+                    if (veioDaMemoria) esquecerCodigo();
+                    mensagem('code-error', dados.erro === 'codigo'
+                        ? 'Código não encontrado. Confirmem o código no convite.'
+                        : 'Ocorreu um erro. Tentem novamente daqui a pouco.');
+                    mostrar('code-section');
+                    return;
+                }
+                codigo = c;
+                grupo = dados;
+                lembrarCodigo(c);
+                mostrarGrupo();
+            } catch (e) {
+                mensagem('code-error', 'Sem ligação. Verifiquem a internet e tentem novamente.');
+                $('codeInput').value = c;
+                mostrar('code-section');
+            }
+        }
+
+        // Decide o que mostrar a um grupo identificado
+        function mostrarGrupo() {
+            const nomesProprios = grupo.membros.map(m => m.nome.split(' ')[0]);
+            const saud = nomesProprios.length > 1
+                ? nomesProprios.slice(0, -1).join(', ') + ' e ' + nomesProprios[nomesProprios.length - 1]
+                : nomesProprios[0];
+            $('greeting').textContent = 'Olá, ' + saud + '!';
+
+            const r = grupo.resposta;
+            if (grupo.prazoPassou) {
+                $('closed-answer').textContent = r ? resumoResposta(r) : 'Não recebemos resposta vossa pelo site.';
+                $('closed-info-btn').style.display = (r && r.estado !== 'Não') ? 'inline-block' : 'none';
+                mostrar('closed-section');
+                return;
+            }
+            if (r) {
+                // Já responderam: mostra o resultado (podem depois alterar)
+                mostrarResultado(false);
+            } else {
+                abrirFormulario();
+            }
+        }
+
+        function resumoResposta(r) {
+            const vao = r.vao.map(i => grupo.membros[i].nome);
+            let t = vao.length ? 'Vão: ' + vao.join(', ') + '.' : 'Não poderão ir.';
+            if (r.alergias) t += '\nAlergias: ' + r.alergias;
+            if (r.notas) t += '\nNotas: ' + r.notas;
+            if (r.atualizado) t += '\n(Última alteração: ' + r.atualizado + ')';
+            return t;
+        }
+
+        // ---------- Formulário ----------
+        function abrirFormulario() {
+            mensagem('form-error', '');
+            const r = grupo.resposta;
+            const atual = $('current-answer');
+            if (r) {
+                atual.style.whiteSpace = 'pre-line';
+                atual.textContent = 'A vossa resposta atual:\n' + resumoResposta(r);
+                atual.style.display = 'block';
+            } else {
+                atual.style.display = 'none';
+            }
+
+            // Uma linha por membro, com Vai / Não vai (construído com textContent: seguro)
+            const caixa = $('members');
+            caixa.innerHTML = '';
+            grupo.membros.forEach((m, i) => {
+                const div = document.createElement('div');
+                div.className = 'member';
+
+                const nome = document.createElement('div');
+                nome.className = 'member-name';
+                nome.textContent = m.nome;
+                div.appendChild(nome);
+
+                const choice = document.createElement('div');
+                choice.className = 'choice';
+                [['sim', 'Vai', 'yes'], ['nao', 'Não vai', 'no']].forEach(([val, txt, cls]) => {
+                    const lab = document.createElement('label');
+                    const inp = document.createElement('input');
+                    inp.type = 'radio'; inp.name = 'm' + i; inp.value = val;
+                    if (r) inp.checked = (r.vao.indexOf(i) >= 0) === (val === 'sim');
+                    inp.addEventListener('change', atualizarCampos);
+                    const sp = document.createElement('span');
+                    sp.className = cls; sp.textContent = txt;
+                    lab.appendChild(inp); lab.appendChild(sp);
+                    choice.appendChild(lab);
+                });
+                div.appendChild(choice);
+
+                if (m.crianca) {
+                    const age = document.createElement('div');
+                    age.className = 'age'; age.id = 'age-' + i;
+                    const l = document.createElement('label');
+                    l.htmlFor = 'idade-' + i; l.textContent = 'Idade da criança';
+                    const inp = document.createElement('input');
+                    inp.type = 'number'; inp.id = 'idade-' + i; inp.min = 0; inp.max = 17; inp.inputMode = 'numeric';
+                    age.appendChild(l); age.appendChild(inp);
+                    div.appendChild(age);
+                }
+                caixa.appendChild(div);
+            });
+
+            $('dietary').value = r ? r.alergias : '';
+            $('notes').value = r ? r.notas : '';
+            atualizarCampos();
+            mostrar('rsvp-section');
+        }
+
+        function escolha(i) {
+            const sel = document.querySelector('input[name="m' + i + '"]:checked');
+            return sel ? sel.value : '';
+        }
+
+        // Mostra a idade só para crianças que vão; alergias só se alguém vai
+        function atualizarCampos() {
+            let alguem = false;
+            grupo.membros.forEach((m, i) => {
+                const vai = escolha(i) === 'sim';
+                if (vai) alguem = true;
+                const a = $('age-' + i);
+                if (a) a.style.display = vai ? 'block' : 'none';
+            });
+            $('diet-group').style.display = alguem ? 'block' : 'none';
+        }
+
+        $('rsvp-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            mensagem('form-error', '');
+
+            // Todos os membros têm de ter uma escolha
+            const vao = [];
+            const idades = {};
+            for (let i = 0; i < grupo.membros.length; i++) {
+                const v = escolha(i);
+                if (!v) { mensagem('form-error', 'Indiquem, para cada pessoa, se vai ou não.'); return; }
+                if (v === 'sim') {
+                    vao.push(i);
+                    if (grupo.membros[i].crianca) {
+                        const idade = $('idade-' + i).value.trim();
+                        const n = Number(idade);
+                        if (idade === '' || !Number.isInteger(n) || n < 0 || n > 17) {
+                            mensagem('form-error', 'Indiquem a idade de ' + grupo.membros[i].nome + ' (0 a 17).');
+                            return;
+                        }
+                        idades[i] = n;
+                    }
+                }
+            }
+
+            const btn = $('submit-btn');
+            btn.disabled = true;
+            btn.textContent = 'A enviar…';
+            try {
+                const dados = await rpc('guardar_resposta', {
+                    p_codigo: codigo,
+                    p_vao: vao,
+                    p_idades: idades,
+                    p_alergias: vao.length ? $('dietary').value.trim() : '',
+                    p_notas: $('notes').value.trim()
+                });
+                if (!dados || !dados.ok) {
+                    if (dados && dados.erro === 'prazo') { grupo.prazoPassou = true; mostrarGrupo(); return; }
+                    mensagem('form-error', 'Não foi possível guardar a resposta. Tentem novamente daqui a pouco.');
+                    return;
+                }
+                grupo = dados;
+                mostrarResultado(true);
+            } catch (err) {
+                // A resposta mantém-se no formulário para tentarem de novo
+                mensagem('form-error', 'Sem ligação: a resposta NÃO foi enviada. Verifiquem a internet e carreguem novamente em "Enviar Resposta".');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Enviar Resposta';
+            }
+        });
+
+        // ---------- Resultado ----------
+        function mostrarResultado(acabouDeGravar) {
+            const r = grupo.resposta;
+            if (r && r.estado !== 'Não') {
+                mensagem('saved-msg', acabouDeGravar ? 'Resposta registada. Obrigado!' : '');
+                if (grupo.presentes) {
+                    $('gift-data').textContent = grupo.presentes;
+                    $('gift-section').style.display = 'block';
+                } else {
+                    $('gift-section').style.display = 'none';
+                }
+                mostrar('info-page');
+            } else {
+                mostrar('declined-msg');
+            }
+        }
+
+        // ---------- Botões ----------
+        $('code-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const c = normalizar($('codeInput').value);
+            if (c.length !== 8) { mensagem('code-error', 'O código tem 8 carateres (letras e números).'); return; }
+            mensagem('code-error', '');
+            carregarGrupo(c, false);
+        });
+        $('gift-btn').addEventListener('click', () => {
+            const c = $('gift-content');
+            c.style.display = c.style.display === 'block' ? 'none' : 'block';
+        });
+        $('edit-btn-info').addEventListener('click', abrirFormulario);
+        $('edit-btn-declined').addEventListener('click', abrirFormulario);
+        $('closed-info-btn').addEventListener('click', () => mostrarResultado(false));
+
+        iniciar();
+    </script>
+</body>
+</html>
